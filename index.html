@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pho Massages</title>
+<style>
+body {
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background: linear-gradient(135deg,#0b1d3a,#09152b);
+    color:white;
+}
+.topbar {
+    background:#061026;
+    padding:12px;
+    text-align:center;
+    font-weight:bold;
+    letter-spacing:1px;
+    color:#6fb3ff;
+    font-size:16px;
+}
+header {
+    text-align:center;
+    padding:80px 20px;
+    background: url('https://images.unsplash.com/photo-1602287861134-c68c52a2d013?auto=format&fit=crop&w=1950&q=80') no-repeat center center/cover;
+    position: relative;
+    color:white;
+}
+header::after {
+    content:'';
+    position:absolute;
+    top:0;left:0;width:100%;height:100%;
+    background: rgba(11,29,58,0.7);
+}
+header h1 {
+    font-size:60px;
+    margin:0;
+    position:relative;
+    z-index:1;
+    background: linear-gradient(90deg,#6fb3ff,#a3d0ff);
+    -webkit-background-clip:text;
+    color:transparent;
+}
+header p {
+    position:relative;
+    z-index:1;
+    font-size:24px;
+    margin-top:10px;
+}
+#adminBtn {
+    position:absolute;
+    top:20px;
+    right:30px;
+    z-index:2;
+    padding:12px 20px;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+}
+#sessions,.booking-section,.bookings-list {
+    max-width:900px;
+    margin:auto;
+    padding:20px;
+}
+.card {
+    background:#122a55;
+    padding:25px;
+    border-radius:15px;
+    margin:20px 0;
+    box-shadow:0 10px 25px rgba(0,0,0,0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow:0 15px 30px rgba(0,0,0,0.6);
+}
+.booking-card {
+    background:#0b1d3a;
+    padding:20px;
+    margin:20px 0;
+    border-radius:12px;
+    box-shadow:0 10px 20px rgba(0,0,0,0.5);
+}
+.massage-type {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#183a75;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:12px;
+    transition:0.2s;
+}
+.massage-type:hover {
+    background:#1e3b7f;
+}
+.massage-type h4 {
+    margin:0;
+}
+.massage-controls {
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+.massage-controls button {
+    background:#6fb3ff;
+    color:#0b1d3a;
+    border:none;
+    border-radius:6px;
+    width:30px;
+    height:30px;
+    cursor:pointer;
+    font-weight:bold;
+}
+.massage-controls span {
+    min-width:40px;
+    text-align:center;
+    display:inline-block;
+}
+button.main {
+    background:#6fb3ff;
+    color:#0b1d3a;
+    padding:14px 20px;
+    font-weight:bold;
+    border-radius:8px;
+    margin-top:10px;
+    width:100%;
+}
+button.main:hover {
+    opacity:0.85;
+}
+.hidden {
+    display:none;
+}
+.admin {
+    background: linear-gradient(90deg, red, orange, yellow, green, blue, indigo, violet);
+    padding:25px;
+    margin-top:40px;
+    border-radius:15px;
+    color:black;
+}
+.session {
+    background:#183a75;
+    padding:20px;
+    margin-top:20px;
+    border-radius:12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">£1 = 5 Minutes</div>
+
+<header>
+<h1>Pho Massages</h1>
+<p>Relax • Recharge • Restore</p>
+<button id="adminBtn" onclick="showLogin()">Admin Login</button>
+</header>
+
+<div id="sessions"></div>
+
+<!-- Custom Booking Section -->
+<div class="booking-section card hidden" id="bookingBox">
+<h3>Book Session</h3>
+<p id="selectedSession"></p>
+
+<div class="booking-card">
+    <div class="massage-type">
+        <h4>Foot Massage</h4>
+        <div class="massage-controls">
+            <button onclick="changeMinutes('foot',-5)">-</button>
+            <span id="footMins">0</span>
+            <button onclick="changeMinutes('foot',5)">+</button>
+        </div>
+    </div>
+    <div class="massage-type">
+        <h4>Head Massage</h4>
+        <div class="massage-controls">
+            <button onclick="changeMinutes('head',-5)">-</button>
+            <span id="headMins">0</span>
+            <button onclick="changeMinutes('head',5)">+</button>
+        </div>
+    </div>
+    <div class="massage-type">
+        <h4>Hand Massage</h4>
+        <div class="massage-controls">
+            <button onclick="changeMinutes('hand',-5)">-</button>
+            <span id="handMins">0</span>
+            <button onclick="changeMinutes('hand',5)">+</button>
+        </div>
+    </div>
+</div>
+
+<p id="priceDisplay">Price: £0</p>
+<button class="main" onclick="confirmBooking()">Payment Completed</button>
+</div>
+
+<!-- Admin Panel -->
+<div id="adminPanel" class="hidden admin">
+<h2>Owner Deals Panel</h2>
+<label>New Deal Title</label>
+<input type="text" id="dealTitle">
+<label>Date</label>
+<input type="date" id="dealDate">
+<button onclick="addSession()">Create Deal</button>
+<h3>All Deals</h3>
+<div id="adminSessions"></div>
+
+<h3>Completed Bookings</h3>
+<div class="bookings-list" id="completedBookings"></div>
+</div>
+
+<!-- Login Modal -->
+<div id="loginBox" class="hidden card">
+<h3>Owner Login</h3>
+<input type="password" id="adminPass" placeholder="Enter password">
+<button onclick="checkLogin()">Login</button>
+</div>
+
+<script>
+const ADMIN_PASSWORD = "phoenixbird131";
+
+let sessions = JSON.parse(localStorage.getItem("sessions")) || [];
+let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+let selectedSession = "";
+let foot=0, head=0, hand=0;
+
+function saveSessions(){
+    localStorage.setItem("sessions",JSON.stringify(sessions));
+    renderSessions();
+}
+function saveBookings(){
+    localStorage.setItem("bookings",JSON.stringify(bookings));
+    renderBookings();
+}
+
+function renderSessions(){
+    let container = document.getElementById("sessions");
+    let adminList = document.getElementById("adminSessions");
+    container.innerHTML="";
+    adminList.innerHTML="";
+    sessions.forEach((s,index)=>{
+        container.innerHTML += `
+        <div class="card session">
+            <div>
+            <h3>${s.title}</h3>
+            <p>Date: ${s.date}</p>
+            </div>
+            <button onclick="openBooking('${s.title} - ${s.date}')">Book</button>
+        </div>`;
+        adminList.innerHTML += `
+        <div class="session">
+        ${s.title} - ${s.date}
+        <button onclick="deleteSession(${index})">Delete</button>
+        </div>`;
+    });
+}
+
+function renderBookings(){
+    let completedDiv = document.getElementById("completedBookings");
+    completedDiv.innerHTML="";
+    bookings.forEach(b=>{
+        completedDiv.innerHTML += `
+        <div class="card">
+        <strong>${b.session}</strong><br>
+        Foot: ${b.foot} mins | Head: ${b.head} mins | Hand: ${b.hand} mins<br>
+        Total: £${b.total}<br>
+        Date: ${b.date}
+        </div>`;
+    });
+}
+
+// Admin panel
+function addSession(){
+    let title = document.getElementById("dealTitle").value;
+    let date = document.getElementById("dealDate").value;
+    if(title && date){
+        sessions.push({title,date});
+        saveSessions();
+        document.getElementById("dealTitle").value="";
+        document.getElementById("dealDate").value="";
+    }
+}
+
+function deleteSession(i){
+    sessions.splice(i,1);
+    saveSessions();
+}
+
+// Booking logic
+function openBooking(info){
+    selectedSession = info;
+    document.getElementById("selectedSession").innerText=info;
+    document.getElementById("bookingBox").classList.remove("hidden");
+    foot=head=hand=0;
+    updateBookingUI();
+    calculatePrice();
+}
+
+function changeMinutes(type,amt){
+    if(type==='foot') foot=Math.max(0,foot+amt);
+    if(type==='head') head=Math.max(0,head+amt);
+    if(type==='hand') hand=Math.max(0,hand+amt);
+    updateBookingUI();
+    calculatePrice();
+}
+
+function updateBookingUI(){
+    document.getElementById("footMins").innerText=foot;
+    document.getElementById("headMins").innerText=head;
+    document.getElementById("handMins").innerText=hand;
+}
+
+function calculatePrice(){
+    let total=(foot+head+hand)/5;
+    document.getElementById("priceDisplay").innerText="Price: £"+total;
+}
+
+function confirmBooking(){
+    if(foot+head+hand === 0){
+        alert("Please select at least 5 minutes in any massage type.");
+        return;
+    }
+    let total=(foot+head+hand)/5;
+    bookings.push({
+        session:selectedSession,
+        foot, head, hand,
+        total,
+        date:new Date().toLocaleDateString()
+    });
+    saveBookings();
+    alert("Booking confirmed!");
+    document.getElementById("bookingBox").classList.add("hidden");
+}
+
+// Login
+function showLogin(){
+    document.getElementById("loginBox").classList.remove("hidden");
+}
+function checkLogin(){
+    let pass = document.getElementById("adminPass").value;
+    if(pass===ADMIN_PASSWORD){
+        document.getElementById("adminPanel").classList.remove("hidden");
+        document.getElementById("loginBox").classList.add("hidden");
+        renderBookings();
+    }else{
+        alert("Wrong password");
+    }
+}
+
+renderSessions();
+renderBookings();
+</script>
+
+</body>
+</html>
